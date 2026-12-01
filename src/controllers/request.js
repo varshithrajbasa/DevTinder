@@ -51,7 +51,7 @@ const reviewRequest = async (req, res) => {
             return res.status(400).json({ message: "Invalid status value" });
         }
 
-        const request = await ConnectionRequest.find({
+        const request = await ConnectionRequest.findOne({
             _id: requestId,
             status: "interested",
             toUserId: req.user._id,
@@ -59,7 +59,7 @@ const reviewRequest = async (req, res) => {
         if (!request) {
             return res.status(404).json({ message: "Request not found" });
         }
-
+        
         if (request.toUserId.toString() !== req.user._id.toString()) {
             return res
                 .status(403)

@@ -30,6 +30,8 @@ DevTinder is a Node.js and Express backend for a developer networking app. It pr
    | `MONGODB_URI` | MongoDB connection string |
    | `SALT_ROUNDS` | Number of bcrypt salt rounds used to hash passwords |
    | `JWT_SECRET` | Secret used to sign authentication tokens |
+   | `PORT` | Specify the port you want to run the aserver on|
+   | `ALLOWED_DOMAINS` | Allow Cross domain Url |
 
 4. Start the server:
 

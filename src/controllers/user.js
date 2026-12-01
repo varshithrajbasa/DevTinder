@@ -38,11 +38,11 @@ const getConnectionRequests = async (req, res) => {
         const connectionRequests = await ConnectionRequest.find({
             toUserId: userId,
             status: "interested",
-        });
-        res.json({ connectionRequests }).populate(
+        }).populate(
             "fromUserId",
             USER_FIELDS.join(" "),
         );
+        res.json({ connectionRequests })
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

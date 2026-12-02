@@ -1,5 +1,6 @@
 require("dotenv").config();
 
+const http = require("http");
 const connectDB = require("./config/database");
 const express = require("express");
 const cors = require("cors");
@@ -9,12 +10,19 @@ const authMiddleware = require("./middleware/auth");
 const profileRoutes = require("./routes/profile");
 const requestRoutes = require("./routes/request");
 const userRoutes = require("./routes/user");
+const chatRoutes = require("./routes/chat");
+const User = require("./models/user");
+const initializeSocket = require("./socket");
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-const allowedDomains = process.env.ALLOWED_DOMAINS;
+const rawAllowedDomains = process.env.ALLOWED_DOMAINS;
+const allowedDomains =
+    rawAllowedDomains && rawAllowedDomains.includes(",")
+        ? rawAllowedDomains.split(",").map((domain) => domain.trim())
+        : rawAllowedDomains;
 
 app.use(cors({
     origin: allowedDomains,
@@ -31,12 +39,18 @@ app.use(authMiddleware);
 app.use("/profile", profileRoutes);
 app.use("/request", requestRoutes);
 app.use("/user", userRoutes);
+app.use("/chat", chatRoutes);
+
+const server = http.createServer(app);
+const io = initializeSocket(server, allowedDomains);
+app.set("io", io);
 
 connectDB()
-    .then(() => {
+    .then(async () => {
         console.log("Connected to MongoDB");
+        await User.updateMany({ isOnline: true }, { $set: { isOnline: false } });
         const port = process.env.PORT || 3000;
-        app.listen(port, () => {
+        server.listen(port, () => {
             console.log(`Server is running on port ${port}`);
         });
     })

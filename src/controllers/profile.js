@@ -17,7 +17,7 @@ const viewProfile = (async (req, res) => {
 const editProfile = (async (req, res) => {
     try {
         const user = req.user;
-        const fields = ["firstName", "lastName", "yearOfBirth", "gender", "skills", "about", "photoUrl"];
+        const fields = ["firstName", "lastName", "yearOfBirth", "gender", "skills", "about", "tagline", "photoUrl"];
         fields.forEach(field => {
             if (req.body[field] !== undefined) {
                 user[field] = req.body[field];

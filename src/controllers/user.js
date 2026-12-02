@@ -1,14 +1,15 @@
 const User = require("../models/user");
 const ConnectionRequest = require("../models/connectionRequest");
+const { isUserOnline } = require("../socket/presence");
 
-const USER_FIELDS = ["firstName", "lastName", "yearOfBirth", "gender", "skills", "about", "isVerified", "photoUrl"];
+const USER_FIELDS = ["firstName", "lastName", "yearOfBirth", "gender", "skills", "about", "tagline", "isVerified", "photoUrl", "isOnline", "lastSeen"];
 
 const getUserConnections = async (userId, status) => {
     let query = status
         ? [
-              { fromUserId: userId, status: status },
-              { toUserId: userId, status: status },
-          ]
+            { fromUserId: userId, status: status },
+            { toUserId: userId, status: status },
+        ]
         : [{ fromUserId: userId }, { toUserId: userId }];
     const userConnections = await ConnectionRequest.find({
         $or: query,
@@ -26,7 +27,11 @@ const getConnections = async (req, res) => {
     try {
         const userId = req.user._id;
         const users = await getUserConnections(userId, "accepted");
-        res.json({ users });
+        const usersWithPresence = users.map((user) => ({
+            ...user.toObject(),
+            isOnline: isUserOnline(user._id),
+        }));
+        res.json({ users: usersWithPresence });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

@@ -61,13 +61,19 @@ The API accepts JSON request bodies. Use `http://localhost:3000` as the base URL
 | `PATCH` | `/profile/edit` | Yes | Update profile fields |
 | `POST` | `/request/send/:status/:toUserId` | Yes | Send a request with status `interested` or `ignored` |
 | `POST` | `/request/review/:status/:requestId` | Yes | Review an incoming request with status `accepted` or `rejected` |
-| `GET` | `/user/connections` | Yes | List accepted connections |
+| `GET` | `/user/connections` | Yes | List accepted connections with `isOnline` and `lastSeen` |
 | `GET` | `/user/requests/received` | Yes | List incoming interested requests |
 | `GET` | `/user/feed` | Yes | Browse users, with optional `page` and `limit` query parameters |
+| `GET` | `/chat/conversations` | Yes | List conversations with unread counts and participant online status |
+| `GET` | `/chat/:targetUserId/messages` | Yes | Fetch messages (20 default, max 50) with `before` cursor or `page` for older messages |
+| `POST` | `/chat/:targetUserId/messages` | Yes | Send and store a message |
+| `PATCH` | `/chat/:targetUserId/read` | Yes | Mark messages from a connection as read |
 
 Signup requires `firstName`, `lastName`, `emailId`, `password`, `yearOfBirth`, and `gender`. The supported gender values are `Male`, `Female`, and `Other`; `skills` is optional.
 
 Profile edits accept `firstName`, `lastName`, `yearOfBirth`, `gender`, and `skills`. The feed defaults to page 1 with 10 users per page and caps the page size at 50.
+
+Chat messages are persisted in MongoDB and delivered in real time over Socket.IO (authenticated via the `token` cookie or `auth.token`). Message queries default to `limit=20` and cap at `50`; pass `before=<nextCursor>` (or `page`) to load older messages on demand. Real-time online presence is broadcast via `onlineUsers` and `userStatus` events.
 
 For the API route list, see [apiList.md](./apiList.md).
 

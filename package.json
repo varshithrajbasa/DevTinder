@@ -25,6 +25,7 @@
     "dotenv": "^18.0.9",
     "express": "^4.22.3",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.11.4"
+    "mongoose": "^9.11.4",
+    "socket.io": "^4.8.4"
   }
 }

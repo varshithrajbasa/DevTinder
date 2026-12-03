@@ -21,14 +21,22 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-const rawAllowedDomains = process.env.ALLOWED_DOMAINS;
-const allowedDomains =
-    rawAllowedDomains && rawAllowedDomains.includes(",")
-        ? rawAllowedDomains.split(",").map((domain) => domain.trim())
-        : rawAllowedDomains;
+const normalizeOrigin = (value) =>
+    value
+        .trim()
+        .replace(/^['"]|['"]$/g, "")
+        .replace(/\/+$/, "");
+
+const parseAllowedOrigins = (raw = "") =>
+    raw
+        .split(",")
+        .map(normalizeOrigin)
+        .filter(Boolean);
+
+const allowedDomains = parseAllowedOrigins(process.env.ALLOWED_DOMAINS);
 
 app.use(cors({
-    origin: allowedDomains,
+    origin: allowedDomains.length > 0 ? allowedDomains : false,
     credentials: true,
 }));
 

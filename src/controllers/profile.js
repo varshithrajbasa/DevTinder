@@ -1,6 +1,7 @@
 const JWT = require("jsonwebtoken");
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
+const { getAuthCookieOptions } = require("../utils/cookieOptions");
 
 const viewProfile = (async (req, res) => {
     try {
@@ -50,7 +51,7 @@ const updatePassword = async (req, res) => {
         );
         user.password = hashedPassword;
         user.save();
-        res.clearCookie("token");
+        res.clearCookie("token", getAuthCookieOptions(req, { includeMaxAge: false }));
         res.json({ message: "Password updated successfully." });
     } catch (error) {
         console.error("Error updating the password:", error);

@@ -1,6 +1,7 @@
 const User = require("../models/user");
 const validation = require("../utils/validation");
 const bcrypt = require("bcrypt");
+const { getAuthCookieOptions } = require("../utils/cookieOptions");
 
 const signup = async (req, res) => {
     try {
@@ -43,10 +44,7 @@ const signup = async (req, res) => {
         });
         await user.save();
         const token = await user.getToken();
-        res.cookie("token", token, {
-            httpOnly: true,
-            maxAge: 8 * 60 * 60 * 1000,
-        }); // 8 hours
+        res.cookie("token", token, getAuthCookieOptions(req)); // 8 hours
         res.json({
             message: "Signup successful",
             user: user.getSafeUserData(),
@@ -79,10 +77,7 @@ const login = async (req, res) => {
                 .json({ message: "Invalid email or password" });
         }
         const token = await user.getToken();
-        res.cookie("token", token, {
-            httpOnly: true,
-            maxAge: 8 * 60 * 60 * 1000,
-        }); // 8 hours
+        res.cookie("token", token, getAuthCookieOptions(req)); // 8 hours
         res.json({
             message: "Login successful",
             user: user.getSafeUserData(),
@@ -94,7 +89,7 @@ const login = async (req, res) => {
 };
 
 const logout = (req, res) => {
-    res.clearCookie("token");
+    res.clearCookie("token", getAuthCookieOptions(req, { includeMaxAge: false }));
     res.json({ message: "Logout successful" });
 };
 

@@ -5,6 +5,7 @@ Use `http://localhost:3000` as the base URL. Routes under `/profile`, `/request`
 | Method | Route | Authentication | Description |
 | ------ | ----- | -------------- | ----------- |
 | GET | `/api/status` | No | Check whether the API is running |
+| GET | `/health` | No | Detailed API, environment, and MongoDB health check |
 | POST | `/auth/signup` | No | Create a user account |
 | POST | `/auth/login` | No | Log in and set the authentication cookie |
 | POST | `/auth/logout` | No | Clear the authentication cookie |

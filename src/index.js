@@ -1,7 +1,9 @@
 require("dotenv").config();
 
 const http = require("http");
+const mongoose = require("mongoose");
 const connectDB = require("./config/database");
+const { sanitizeErrorMessage } = require("./config/database");
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -11,6 +13,7 @@ const profileRoutes = require("./routes/profile");
 const requestRoutes = require("./routes/request");
 const userRoutes = require("./routes/user");
 const chatRoutes = require("./routes/chat");
+const { getHealth } = require("./controllers/health");
 const User = require("./models/user");
 const initializeSocket = require("./socket");
 
@@ -33,13 +36,22 @@ app.get("/api/status", (req, res) => {
     res.send("API is running");
 });
 
+app.get("/health", getHealth);
+
 // Ensure MongoDB is connected before handling requests in serverless environments
 app.use(async (req, res, next) => {
     try {
         await connectDB();
         next();
     } catch (err) {
-        console.error("Error connecting to MongoDB:", err);
+        console.error("[DBMiddleware] Error connecting to MongoDB:", {
+            method: req.method,
+            path: req.originalUrl,
+            errorName: err.name,
+            errorCode: err.code || null,
+            errorMessage: sanitizeErrorMessage(err.message),
+            readyState: mongoose.connection.readyState,
+        });
         res.status(500).json({ message: "Database connection failed" });
     }
 });

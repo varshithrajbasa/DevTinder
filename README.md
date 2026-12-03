@@ -54,6 +54,7 @@ The API accepts JSON request bodies. Use `http://localhost:3000` as the base URL
 | Method | Route | Authentication | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/status` | No | Check whether the API is running |
+| `GET` | `/health` | No | Detailed API, environment, and MongoDB health status |
 | `POST` | `/auth/signup` | No | Create an account |
 | `POST` | `/auth/login` | No | Log in and set the authentication cookie |
 | `POST` | `/auth/logout` | No | Clear the authentication cookie |

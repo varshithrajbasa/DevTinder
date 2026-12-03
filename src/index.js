@@ -36,7 +36,16 @@ const parseAllowedOrigins = (raw = "") =>
 const allowedDomains = parseAllowedOrigins(process.env.ALLOWED_DOMAINS);
 
 app.use(cors({
-    origin: allowedDomains.length > 0 ? allowedDomains : false,
+    origin: (requestOrigin, callback) => {
+        if (!requestOrigin || allowedDomains.includes(requestOrigin)) {
+            return callback(null, true);
+        }
+        console.warn("[CORS] Blocked origin:", {
+            requestOrigin,
+            allowedDomains,
+        });
+        return callback(null, false);
+    },
     credentials: true,
 }));
 

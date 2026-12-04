@@ -32,10 +32,6 @@ DevTinder is a Node.js and Express backend for a developer networking app. It pr
    | `JWT_SECRET` | Secret used to sign authentication tokens |
    | `PORT` | Specify the port you want to run the aserver on|
    | `ALLOWED_DOMAINS` | Allow Cross domain Url |
-| `PUSHER_APP_ID` | Pusher Channels App ID (optional for local, required for Vercel realtime) |
-| `PUSHER_KEY` | Pusher Channels public key |
-| `PUSHER_SECRET` | Pusher Channels secret |
-| `PUSHER_CLUSTER` | Pusher Channels cluster (e.g. `ap2`, `us2`, `mt1`) |
 
 4. Start the server:
 
@@ -70,14 +66,9 @@ The API accepts JSON request bodies. Use `http://localhost:3000` as the base URL
 | `GET` | `/user/requests/received` | Yes | List incoming interested requests |
 | `GET` | `/user/feed` | Yes | Browse users, with optional `page` and `limit` query parameters |
 | `GET` | `/chat/conversations` | Yes | List conversations with unread counts and participant online status |
-| `GET` | `/chat/pusher/config` | Yes | Get public Pusher client config (`key`, `cluster`, `channel`, `presenceChannel`) |
-| `POST` | `/chat/pusher/auth` | Yes | Authorize Pusher private and presence channels |
-| `POST` | `/chat/presence` | Yes | Update and broadcast online/offline status |
 | `GET` | `/chat/:targetUserId/messages` | Yes | Fetch messages (20 default, max 50) with `before` cursor or `page` for older messages |
 | `POST` | `/chat/:targetUserId/messages` | Yes | Send and store a message |
 | `PATCH` | `/chat/:targetUserId/read` | Yes | Mark messages from a connection as read |
-| `POST` | `/chat/:targetUserId/typing` | Yes | Broadcast typing/stop-typing indicator |
-| `POST` | `/webhooks/pusher` | Pusher HMAC | Sync online status on `channel_occupied` / `channel_vacated` |
 
 Signup requires `firstName`, `lastName`, `emailId`, `password`, `yearOfBirth`, and `gender`. The supported gender values are `Male`, `Female`, and `Other`; `skills` is optional.
 

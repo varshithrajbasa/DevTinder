@@ -1,6 +1,6 @@
 const User = require("../models/user");
 const ConnectionRequest = require("../models/connectionRequest");
-const { resolveIsOnline } = require("../utils/chatService");
+const { isUserOnline } = require("../socket/presence");
 
 const USER_FIELDS = ["firstName", "lastName", "yearOfBirth", "gender", "skills", "about", "tagline", "isVerified", "photoUrl", "isOnline", "lastSeen"];
 
@@ -29,7 +29,7 @@ const getConnections = async (req, res) => {
         const users = await getUserConnections(userId, "accepted");
         const usersWithPresence = users.map((user) => ({
             ...user.toObject(),
-            isOnline: resolveIsOnline(user),
+            isOnline: isUserOnline(user._id),
         }));
         res.json({ users: usersWithPresence });
     } catch (error) {

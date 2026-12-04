@@ -13,12 +13,20 @@ const profileRoutes = require("./routes/profile");
 const requestRoutes = require("./routes/request");
 const userRoutes = require("./routes/user");
 const chatRoutes = require("./routes/chat");
+const { handlePusherWebhook } = require("./controllers/chat");
 const { getHealth } = require("./controllers/health");
 const User = require("./models/user");
 const initializeSocket = require("./socket");
 
 const app = express();
-app.use(express.json());
+app.use(
+    express.json({
+        verify: (req, _res, buf) => {
+            req.rawBody = buf.toString();
+        },
+    }),
+);
+app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
 const normalizeOrigin = (value) =>
@@ -74,6 +82,7 @@ app.use(async (req, res, next) => {
 });
 
 app.use("/auth", authRoutes);
+app.post("/webhooks/pusher", handlePusherWebhook);
 
 app.use(authMiddleware);
 app.use("/profile", profileRoutes);

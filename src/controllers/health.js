@@ -4,6 +4,7 @@ const {
     sanitizeErrorMessage,
     getMongoUriInfo,
 } = require("../config/database");
+const { isPusherConfigured } = require("../utils/pusher");
 
 const READY_STATE_LABELS = {
     0: "disconnected",
@@ -29,6 +30,7 @@ const getHealth = async (req, res) => {
             mongoUriScheme,
             hasJwtSecret: Boolean(process.env.JWT_SECRET),
             hasAllowedDomains: Boolean(process.env.ALLOWED_DOMAINS),
+            hasPusher: isPusherConfigured(),
         },
     };
 

@@ -4,6 +4,10 @@ const Message = require("../models/message");
 const User = require("../models/user");
 const ConnectionRequest = require("../models/connectionRequest");
 const { isUserOnline } = require("../socket/presence");
+const { triggerPusherEvent } = require("./pusher");
+
+const resolveIsOnline = (user) =>
+    Boolean(user && (isUserOnline(user._id) || user.isOnline));
 
 const DEFAULT_MESSAGE_LIMIT = 20;
 const MAX_MESSAGE_LIMIT = 50;
@@ -72,7 +76,7 @@ const ensureAcceptedConnection = async (userId, targetUserId) => {
 
     return {
         ...targetUser,
-        isOnline: isUserOnline(targetUser._id),
+        isOnline: resolveIsOnline(targetUser),
     };
 };
 
@@ -114,10 +118,10 @@ const saveMessage = async ({ senderId, receiverId, text }) => {
         throw createAppError(400, "Message cannot exceed 2000 characters");
     }
 
-    await ensureAcceptedConnection(senderId, receiverId);
+    const targetUser = await ensureAcceptedConnection(senderId, receiverId);
     const chat = await getOrCreateChat(senderId, receiverId);
 
-    const status = isUserOnline(receiverId) ? "delivered" : "sent";
+    const status = targetUser.isOnline ? "delivered" : "sent";
     const message = await Message.create({
         chatId: chat._id,
         senderId,
@@ -281,7 +285,7 @@ const getUserConversations = async (userId) => {
             participant: otherParticipant
                 ? {
                       ...otherParticipant,
-                      isOnline: isUserOnline(otherParticipant._id),
+                      isOnline: resolveIsOnline(otherParticipant),
                   }
                 : null,
             lastMessage: chat.lastMessage,
@@ -291,11 +295,45 @@ const getUserConversations = async (userId) => {
     });
 };
 
+const updateUserOnlineStatus = async (userId, isOnline, io = null) => {
+    const now = new Date();
+    const normalizedOnline = Boolean(isOnline);
+
+    await User.findByIdAndUpdate(userId, {
+        isOnline: normalizedOnline,
+        lastSeen: now,
+    });
+
+    const userIdStr = userId.toString();
+    const payload = {
+        userId: userIdStr,
+        isOnline: normalizedOnline,
+        lastSeen: now,
+    };
+
+    const connectionIds = await getAcceptedConnectionIds(userIdStr);
+    if (connectionIds.length > 0) {
+        if (io) {
+            for (const connId of connectionIds) {
+                io.to(`user:${connId}`).emit("userStatus", payload);
+            }
+        }
+        await triggerPusherEvent(
+            connectionIds.map((connId) => `private-user-${connId}`),
+            "userStatus",
+            payload,
+        );
+    }
+
+    return payload;
+};
+
 module.exports = {
     DEFAULT_MESSAGE_LIMIT,
     MAX_MESSAGE_LIMIT,
     PARTICIPANT_FIELDS,
     createAppError,
+    resolveIsOnline,
     parseMessageLimit,
     ensureAcceptedConnection,
     getAcceptedConnectionIds,
@@ -304,4 +342,5 @@ module.exports = {
     fetchChatMessages,
     markChatMessagesAsRead,
     getUserConversations,
+    updateUserOnlineStatus,
 };

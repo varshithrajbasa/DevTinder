@@ -2,9 +2,7 @@ const EIGHT_HOURS_MS = 8 * 60 * 60 * 1000;
 
 const isHttpsRequest = (req) =>
     Boolean(
-        req?.secure ||
-            req?.headers?.["x-forwarded-proto"] === "https" ||
-            process.env.VERCEL,
+        req?.secure || req?.headers?.["x-forwarded-proto"] === "https",
     );
 
 const getAuthCookieOptions = (req, { includeMaxAge = true } = {}) => {

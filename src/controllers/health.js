@@ -21,8 +21,7 @@ const getHealth = async (req, res) => {
         uptimeSeconds: Number(process.uptime().toFixed(2)),
         environment: {
             nodeVersion: process.version,
-            isVercel: Boolean(process.env.VERCEL),
-            vercelRegion: process.env.VERCEL_REGION || null,
+            nodeEnv: process.env.NODE_ENV || "development",
         },
         envCheck: {
             hasMongoUri,

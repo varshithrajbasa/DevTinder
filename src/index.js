@@ -1,9 +1,7 @@
 require("dotenv").config();
 
 const http = require("http");
-const mongoose = require("mongoose");
 const connectDB = require("./config/database");
-const { sanitizeErrorMessage } = require("./config/database");
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -18,6 +16,7 @@ const User = require("./models/user");
 const initializeSocket = require("./socket");
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json());
 app.use(cookieParser());
 
@@ -55,24 +54,6 @@ app.get("/api/status", (req, res) => {
 
 app.get("/health", getHealth);
 
-// Ensure MongoDB is connected before handling requests in serverless environments
-app.use(async (req, res, next) => {
-    try {
-        await connectDB();
-        next();
-    } catch (err) {
-        console.error("[DBMiddleware] Error connecting to MongoDB:", {
-            method: req.method,
-            path: req.originalUrl,
-            errorName: err.name,
-            errorCode: err.code || null,
-            errorMessage: sanitizeErrorMessage(err.message),
-            readyState: mongoose.connection.readyState,
-        });
-        res.status(500).json({ message: "Database connection failed" });
-    }
-});
-
 app.use("/auth", authRoutes);
 
 app.use(authMiddleware);
@@ -81,23 +62,19 @@ app.use("/request", requestRoutes);
 app.use("/user", userRoutes);
 app.use("/chat", chatRoutes);
 
-if (require.main === module && !process.env.VERCEL) {
-    const server = http.createServer(app);
-    const io = initializeSocket(server, allowedDomains);
-    app.set("io", io);
+const server = http.createServer(app);
+const io = initializeSocket(server, allowedDomains);
+app.set("io", io);
 
-    connectDB()
-        .then(async () => {
-            console.log("Connected to MongoDB");
-            await User.updateMany({ isOnline: true }, { $set: { isOnline: false } });
-            const port = process.env.PORT || 3000;
-            server.listen(port, () => {
-                console.log(`Server is running on port ${port}`);
-            });
-        })
-        .catch((err) => {
-            console.error("Error connecting to MongoDB:", err);
+connectDB()
+    .then(async () => {
+        console.log("Connected to MongoDB");
+        await User.updateMany({ isOnline: true }, { $set: { isOnline: false } });
+        const port = process.env.PORT || 3000;
+        server.listen(port, () => {
+            console.log(`Server is running on port ${port}`);
         });
-}
-
-module.exports = app;
+    })
+    .catch((err) => {
+        console.error("Error connecting to MongoDB:", err);
+    });

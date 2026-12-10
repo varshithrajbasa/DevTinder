@@ -95,7 +95,7 @@ userSchema.virtual("age").get(function () {
 userSchema.methods.getToken = async function () {
     const user = this;
     return await jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
-        expiresIn: process.JWT_EXPIRY || "8h",
+        expiresIn: process.env.JWT_EXPIRY || "8h",
     });
 }
 

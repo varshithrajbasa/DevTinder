@@ -33,14 +33,6 @@ const parseCookies = (cookieHeader = "") => {
 };
 
 const extractSocketToken = (socket) => {
-    const authToken = socket.handshake.auth?.token;
-    if (authToken) return authToken;
-
-    const authHeader = socket.handshake.headers?.authorization;
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-        return authHeader.slice(7).trim();
-    }
-
     const cookies = parseCookies(socket.handshake.headers?.cookie);
     return cookies.token || null;
 };
@@ -240,8 +232,8 @@ const initializeSocket = (httpServer, corsOrigin) => {
                 const allowedSet = new Set(connectionIds);
                 const targetIds = Array.isArray(userIds)
                     ? userIds
-                          .map((id) => id.toString())
-                          .filter((id) => allowedSet.has(id))
+                        .map((id) => id.toString())
+                        .filter((id) => allowedSet.has(id))
                     : connectionIds;
 
                 const users = await User.find({ _id: { $in: targetIds } })

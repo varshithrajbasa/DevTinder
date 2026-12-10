@@ -44,7 +44,7 @@ const signup = async (req, res) => {
         });
         await user.save();
         const token = await user.getToken();
-        res.cookie("token", token, getAuthCookieOptions(req)); // 8 hours
+        res.cookie("token", token, getAuthCookieOptions(req));
         res.json({
             message: "Signup successful",
             user: user.getSafeUserData(),
@@ -77,7 +77,7 @@ const login = async (req, res) => {
                 .json({ message: "Invalid email or password" });
         }
         const token = await user.getToken();
-        res.cookie("token", token, getAuthCookieOptions(req)); // 8 hours
+        res.cookie("token", token, getAuthCookieOptions(req));
         res.json({
             message: "Login successful",
             user: user.getSafeUserData(),
